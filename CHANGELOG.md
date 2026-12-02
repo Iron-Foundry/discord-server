@@ -11,6 +11,11 @@ and is never made automatically.
 
 ## [Unreleased]
 
+### Security
+
+- Ticket and tile race attachments reach Pillow only as JPEG, PNG, GIF, WebP or AVIF. A member can post any file, and most Pillow advisories sit in the decoders of other formats. A TIFF, BMP or other attachment keeps its Discord link and is not converted.
+- The locked dependencies take the fixed releases of Pillow (13.0.0), aiohttp, certifi, anyio, urllib3 and multidict. setuptools stays at 75.9.1, because `upyloadthing` 0.2.1, its latest release, holds it there.
+
 ### Changed
 
 - General, Rank Up and Join CC tickets now grant channel access to the
