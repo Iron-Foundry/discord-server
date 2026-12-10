@@ -33,6 +33,10 @@ dev = [
     "testcontainers>=4.14.2",
 ]
 
+[tool.uv]
+# upyloadthing 0.2.1 pins setuptools<76 but never imports it; 84.1.0 fixes GHSA-xmj3-9gf7-h52w.
+override-dependencies = ["setuptools>=84.1.0"]
+
 [tool.ruff]
 line-length = 88
 
