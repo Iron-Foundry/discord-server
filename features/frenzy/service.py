@@ -103,8 +103,9 @@ class FrenzyService(Service):
             self._known[event_id] = without_team(known, team.get("team_id"))
             return
         filled = fill_known(command, known)
-        if action != "teardown":
-            filled = adopt_ids(self._guild, filled)
+        staff = await self._staff_role()
+        if action == "setup":
+            filled = adopt_ids(self._guild, filled, staff)
         result = provisioning.seed_result(filled)
         path = f"/frenzy/events/{event_id}/discord/result"
         failed: list[str] = []
@@ -116,7 +117,6 @@ class FrenzyService(Service):
             if action == "teardown":
                 result = await provisioning.teardown(self._guild, filled)
             else:
-                staff = await self._staff_role()
                 progress = report_progress if action == "setup" else None
                 failed = await provisioning.apply(
                     self._guild, filled, staff, result, progress

@@ -1,4 +1,4 @@
-"""A setup claims the objects a run made before its report was lost, and only those."""
+"""A setup claims the objects an earlier setup made, and never a server's own objects."""
 
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ import pytest
 from features.frenzy import provisioning
 from features.frenzy.adopt import adopt_ids
 
+_EVERYONE_PERMS = discord.Permissions(view_channel=True, send_messages=True)
+
 
 def _named(spec: type, oid: int, name: str) -> MagicMock:
     obj = MagicMock(spec=spec)
@@ -19,59 +21,102 @@ def _named(spec: type, oid: int, name: str) -> MagicMock:
     return obj
 
 
+def _role(oid: int, name: str, **flags: bool) -> MagicMock:
+    role = _named(discord.Role, oid, name)
+    role.managed = False
+    role.is_default.return_value = False
+    role.permissions = discord.Permissions(_EVERYONE_PERMS.value, **flags)
+    role.__lt__ = lambda self, other: True
+    return role
+
+
 def _category(oid: int, name: str, overwrites: dict[Any, Any]) -> MagicMock:
     category = _named(discord.CategoryChannel, oid, name)
     category.overwrites = overwrites
-    category.text_channels = []
-    category.voice_channels = []
-    category.channels = []
+    category.overwrites_for = lambda target: overwrites.get(
+        target, discord.PermissionOverwrite()
+    )
+    category.text_channels = category.voice_channels = category.channels = []
     return category
 
 
-def _team_guild(linked: bool) -> MagicMock:
-    role = _named(discord.Role, 10, "Abyssal Ashes")
-    grant = discord.PermissionOverwrite(view_channel=True)
-    category = _category(11, "Abyssal Ashes", {role: grant} if linked else {})
-    category.text_channels = [
+def _guild(role: MagicMock) -> MagicMock:
+    guild = MagicMock()
+    guild.default_role.permissions = _EVERYONE_PERMS
+    seen = discord.PermissionOverwrite(view_channel=True)
+    team = _category(
+        11,
+        "Abyssal Ashes",
+        {
+            guild.default_role: discord.PermissionOverwrite(view_channel=False),
+            guild.me: seen,
+            role: seen,
+        },
+    )
+    team.text_channels = [
         _named(discord.TextChannel, 12, "abyssal-ashes-general"),
         _named(discord.TextChannel, 13, "abyssal-ashes-planning"),
     ]
-    category.voice_channels = [
+    team.voice_channels = [
         _named(discord.VoiceChannel, 14 + n, f"Abyssal Ashes {n + 1}") for n in range(3)
     ]
-    info = _category(20, "PVM Frenzy", {})
-    rules = _named(discord.TextChannel, 21, "frenzy-rules")
-    info.text_channels = info.channels = [rules]
-    guild = MagicMock()
-    guild.categories = [info, category]
+    info = _category(
+        20,
+        "PVM Frenzy",
+        {
+            guild.default_role: discord.PermissionOverwrite(send_messages=False),
+            guild.me: seen,
+        },
+    )
+    info.text_channels = info.channels = [
+        _named(discord.TextChannel, 21, "frenzy-rules")
+    ]
+    guild.categories = [info, team]
     return guild
 
 
-def _command() -> dict[str, Any]:
+def _command(claimed: list[str] | None = None) -> dict[str, Any]:
     team = {"team_id": "41", "name": "Abyssal Ashes", "slug": "abyssal-ashes"}
-    return {"event_name": "PVM Frenzy", "category_id": None, "teams": [team]}
+    return {
+        "event_name": "PVM Frenzy",
+        "category_id": None,
+        "claimed_ids": claimed or [],
+        "teams": [team],
+    }
 
 
-@pytest.mark.parametrize("linked", [True, False])
-def test_setup_claims_only_linked_team_objects(linked: bool) -> None:
-    adopted = adopt_ids(_team_guild(linked), _command())
+def test_setup_claims_the_bot_made_objects() -> None:
+    adopted = adopt_ids(_guild(_role(10, "Abyssal Ashes")), _command(), None)
 
     team = adopted["teams"][0]
-    if linked:
-        assert (team["role_id"], team["category_id"]) == ("10", "11")
-        assert team["general_channel_id"] == "12"
-        assert team["voice_channel_ids"] == ["14", "15", "16"]
-    else:
-        assert team.get("role_id") is None
-        assert team.get("category_id") is None
-    assert adopted["category_id"] == "20"
-    assert adopted["rules_channel_id"] == "21"
+    assert (team["role_id"], team["category_id"]) == ("10", "11")
+    assert team["general_channel_id"] == "12"
+    assert team["voice_channel_ids"] == ["14", "15", "16"]
+    assert (adopted["category_id"], adopted["rules_channel_id"]) == ("20", "21")
 
 
-def test_info_category_needs_a_frenzy_channel() -> None:
-    guild = MagicMock()
-    guild.categories = [_category(30, "PVM Frenzy", {})]
-    assert adopt_ids(guild, _command())["category_id"] is None
+@pytest.mark.parametrize(
+    "case", ["role_with_permissions", "staff_role", "other_event", "not_private"]
+)
+def test_setup_never_claims_a_server_object(case: str) -> None:
+    role = _role(10, "Abyssal Ashes", administrator=case == "role_with_permissions")
+    guild = _guild(role)
+    if case == "not_private":
+        guild.categories[1].overwrites_for = lambda _t: discord.PermissionOverwrite()
+    staff = role if case == "staff_role" else None
+    claimed = ["11"] if case == "other_event" else []
+
+    team = adopt_ids(guild, _command(claimed), staff)["teams"][0]
+    assert team.get("role_id") is None
+    assert team.get("category_id") is None
+
+
+def test_two_teams_never_claim_one_category() -> None:
+    command = _command()
+    command["teams"] = [command["teams"][0], {**command["teams"][0], "team_id": "42"}]
+    teams = adopt_ids(_guild(_role(10, "Abyssal Ashes")), command, None)["teams"]
+    assert teams[0]["category_id"] == "11"
+    assert teams[1].get("category_id") is None
 
 
 async def test_setup_reports_after_each_part() -> None:
