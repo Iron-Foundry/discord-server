@@ -8,7 +8,7 @@ logged and the other parts still apply.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 import discord
@@ -94,17 +94,26 @@ async def apply(
     command: dict[str, Any],
     staff: discord.Role | None,
     sink: dict[str, Any],
+    report: Callable[[], Awaitable[object]] | None = None,
 ) -> list[str]:
-    """Apply every part of the event. Returns the labels of the parts that failed."""
+    """Apply every part of the event. Returns the labels of the parts that failed.
+
+    *report* runs after each part, so api-backend holds the ids while Discord
+    rate limits slow the rest of a large setup.
+    """
     failed: list[str] = []
     if not await _part("info channels", _apply_info(guild, command, staff, sink)):
         failed.append("info channels")
+    if report is not None:
+        await report()
     seeds = {t["team_id"]: t for t in sink["teams"]}
     for team in command.get("teams", []):
         label = f"team {team.get('name')!r}"
         step = apply_team(guild, team, staff, seeds[int(team["team_id"])])
         if not await _part(label, step):
             failed.append(label)
+        if report is not None:
+            await report()
     return failed
 
 

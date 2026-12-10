@@ -17,6 +17,8 @@ and is never made automatically.
 - Team roles can pin messages in their own frenzy channels.
 - The frenzy rules channel shows "No rules yet." while the event has no rules.
 - When the stored id of the frenzy rules message or standings card is missing or stale, the bot edits its own newest card in that channel. It posts a new one only when the channel has none.
+- A frenzy setup or sync claims the objects an earlier run made when api-backend has no ids for them, so a setup whose report was lost links the existing channels instead of making a second set. A team category counts only when the role with the team's name holds view access on it, so a server role that only shares a team name is never claimed.
+- A frenzy setup reports its ids to api-backend after the info channels and after each team, so the site shows its progress while Discord rate limits slow it down.
 - On start, the frenzy service asks api-backend for each event that has channels, then syncs it and redraws its standings card. A command published while the bot is down is dropped.
 - The frenzy and tile race services start their Valkey listener once. discord.py can fire `on_ready` again after a reconnect, and each call started a second listener.
 - A frenzy sync puts each managed object back in shape after a change by hand. It finds the object by id, renames it, moves a channel back into its category, and re-applies the overwrites of the default role, the bot, the team role and staff. An object deleted by hand comes back. A Discord error in the info channels or one team is logged, and the other parts still apply.
@@ -31,7 +33,8 @@ and is never made automatically.
 ### Security
 
 - Ticket and tile race attachments reach Pillow only as JPEG, PNG, GIF, WebP or AVIF. A member can post any file, and most Pillow advisories sit in the decoders of other formats. A TIFF, BMP or other attachment keeps its Discord link and is not converted.
-- The locked dependencies take the fixed releases of Pillow (13.0.0), aiohttp, certifi, anyio, urllib3 and multidict. setuptools stays at 75.9.1, because `upyloadthing` 0.2.1, its latest release, holds it there.
+- The locked dependencies take the fixed releases of Pillow (13.0.0), aiohttp, certifi, anyio, urllib3 and multidict.
+- setuptools is locked at 84.2.1, past GHSA-xmj3-9gf7-h52w. `upyloadthing` 0.2.1 pins it below 76 but never imports it, so a uv `override-dependencies` entry in `pyproject.toml` lifts the pin.
 
 ### Changed
 

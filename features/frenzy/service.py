@@ -20,6 +20,7 @@ from core.provision_report import fetch_commands, post_result
 from core.service_base import Service
 
 from . import provisioning, standings_post
+from .adopt import adopt_ids
 from .known_ids import fill_known, without_team
 
 CHANNEL = "foundry:frenzy_discord"
@@ -102,17 +103,27 @@ class FrenzyService(Service):
             self._known[event_id] = without_team(known, team.get("team_id"))
             return
         filled = fill_known(command, known)
+        if action != "teardown":
+            filled = adopt_ids(self._guild, filled)
         result = provisioning.seed_result(filled)
+        path = f"/frenzy/events/{event_id}/discord/result"
         failed: list[str] = []
+
+        async def report_progress() -> bool:
+            return await post_result(path, result)
+
         try:
             if action == "teardown":
                 result = await provisioning.teardown(self._guild, filled)
             else:
                 staff = await self._staff_role()
-                failed = await provisioning.apply(self._guild, filled, staff, result)
+                progress = report_progress if action == "setup" else None
+                failed = await provisioning.apply(
+                    self._guild, filled, staff, result, progress
+                )
         finally:
             self._known[event_id] = result
-            await post_result(f"/frenzy/events/{event_id}/discord/result", result)
+            await post_result(path, result)
         logger.info(
             "FrenzyService: {} for event {} done, {} teams, failed parts: {}",
             action,
