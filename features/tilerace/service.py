@@ -3,22 +3,19 @@
 from __future__ import annotations
 
 import asyncio
-import json
-import os
 from collections.abc import Coroutine
 from typing import Any
 
 import discord
 from loguru import logger
 
+from core import command_channel
 from core.config import get_staff_role_ids
 from core.service_base import Service
 
 from . import api_client, provisioning, roll_feed, submissions
 
-_VALKEY_URI = os.getenv("VALKEY_URI", "redis://localhost:6379")
 _CHANNEL = "foundry:tilerace_discord"
-_RECONNECT_DELAY = 5
 
 
 class TileRaceService(Service):
@@ -40,9 +37,10 @@ class TileRaceService(Service):
     async def post_ready(self) -> None:
         self._client.add_view(submissions.SubmissionPanel())
         self._client.add_dynamic_items(submissions.VerdictButton)
-        self._task = asyncio.create_task(
-            self._subscriber(), name="tilerace-discord-sub"
-        )
+        if self._task is None or self._task.done():
+            self._task = asyncio.create_task(
+                self._subscriber(), name="tilerace-discord-sub"
+            )
 
     def _spawn(self, coro: Coroutine[Any, Any, None], name: str) -> None:
         task = asyncio.create_task(coro, name=name)
@@ -50,40 +48,13 @@ class TileRaceService(Service):
         task.add_done_callback(self._pending.discard)
 
     async def _subscriber(self) -> None:
-        from valkey.asyncio import Valkey as ValkeyClient
+        await command_channel.listen(_CHANNEL, self._on_command)
 
-        while True:
-            client: ValkeyClient = ValkeyClient.from_url(
-                _VALKEY_URI, socket_timeout=None
-            )
-            try:
-                async with client.pubsub() as ps:
-                    await ps.subscribe(_CHANNEL)
-                    logger.info("TileRaceService: subscribed to {}", _CHANNEL)
-                    async for raw in ps.listen():
-                        if raw["type"] != "message":
-                            continue
-                        try:
-                            command = json.loads(raw["data"])
-                        except Exception as exc:
-                            logger.warning("TileRaceService: bad payload - {}", exc)
-                            continue
-                        self._spawn(
-                            self._handle(command),
-                            f"tilerace-{command.get('action')}-{command.get('event_id')}",
-                        )
-            except asyncio.CancelledError:
-                logger.info("TileRaceService: subscriber shutting down")
-                await client.aclose()
-                return
-            except Exception as exc:
-                logger.warning(
-                    "TileRaceService: subscriber lost connection ({}), reconnecting in {}s",
-                    exc,
-                    _RECONNECT_DELAY,
-                )
-                await client.aclose()
-                await asyncio.sleep(_RECONNECT_DELAY)
+    def _on_command(self, command: dict[str, Any]) -> None:
+        self._spawn(
+            self._handle(command),
+            f"tilerace-{command.get('action')}-{command.get('event_id')}",
+        )
 
     async def _handle(self, command: dict[str, Any]) -> None:
         action = command.get("action")

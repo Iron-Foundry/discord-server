@@ -2,17 +2,11 @@
 
 from __future__ import annotations
 
-import os
 from typing import Any
 
 import discord
 
-SITE_URL = (
-    os.getenv("FRONTEND_URL", "https://ironfoundry.cc")
-    .split(",")[0]
-    .strip()
-    .rstrip("/")
-)
+from core.site_url import SITE_URL
 
 _MEDAL = {1: "🥇", 2: "🥈", 3: "🥉"}
 

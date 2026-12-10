@@ -11,6 +11,23 @@ and is never made automatically.
 
 ## [Unreleased]
 
+### Added
+
+- The frenzy service applies the website's frenzy Discord commands from Valkey `foundry:frenzy_discord`. It builds a read-only info category with #frenzy-rules, #frenzy-standings and #frenzy-announcements. It builds one category per team with `<team>-general`, `<team>-planning` and three voice channels, each open to the team role and staff only. A sync renames the objects after a team rename, keeps the team role equal to the roster, and posts or edits the rules message. A teardown deletes the objects of the event, or of one deleted team.
+- Team roles can pin messages in their own frenzy channels.
+- The frenzy rules channel shows "No rules yet." while the event has no rules.
+- When the stored id of the frenzy rules message or standings card is missing or stale, the bot edits its own newest card in that channel. It posts a new one only when the channel has none.
+- On start, the frenzy service asks api-backend for each event that has channels, then syncs it and redraws its standings card. A command published while the bot is down is dropped.
+- The frenzy and tile race services start their Valkey listener once. discord.py can fire `on_ready` again after a reconnect, and each call started a second listener.
+- A frenzy sync puts each managed object back in shape after a change by hand. It finds the object by id, renames it, moves a channel back into its category, and re-applies the overwrites of the default role, the bot, the team role and staff. An object deleted by hand comes back. A Discord error in the info channels or one team is logged, and the other parts still apply.
+- The frenzy standings card in #frenzy-standings: the event heading, a graph of approved and pending points per team drawn with plotly on each update, the top three teams, the other teams, the update time and a link to the site. The bot edits the card in place, posts it again when it is gone, and draws a burst of updates once.
+- The shared `core/guild_objects.py`, `core/provision_report.py` and `core/command_channel.py` hold the role, member, overwrite and delete steps, the id report to api-backend, and the Valkey command reader. The tile race service uses them too.
+
+### Changed
+
+- The service loaders live in `core/command_loaders.py` and `core/feature_loaders.py`. `core/service_loader.py` keeps the load order.
+- The website address for links is `core/site_url.py`, shared by the parties panel, the competition schedule and the frenzy standings card.
+
 ### Security
 
 - Ticket and tile race attachments reach Pillow only as JPEG, PNG, GIF, WebP or AVIF. A member can post any file, and most Pillow advisories sit in the decoders of other formats. A TIFF, BMP or other attachment keeps its Discord link and is not converted.

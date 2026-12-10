@@ -13,8 +13,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-import discord
-
 _TEXT_GRANTS: dict[str, tuple[str, ...]] = {
     "pin_messages": ("pin_messages",),
     "manage_messages": ("manage_messages",),
@@ -48,21 +46,3 @@ def text_flags(toggles: Mapping[str, object] | None) -> dict[str, bool]:
 
 def voice_flags(toggles: Mapping[str, object] | None) -> dict[str, bool]:
     return _flags(_VOICE_GRANTS, toggles or {})
-
-
-async def sync_role_overwrite(
-    channel: discord.abc.GuildChannel,
-    role: discord.Role,
-    desired: discord.PermissionOverwrite,
-    reason: str,
-) -> bool:
-    """Bring one role's overwrite in line, touching nothing else on the channel.
-
-    `set_permissions` replaces only this target's overwrite, so an overwrite
-    someone added by hand in Discord survives and the channel is never
-    recreated. An unchanged channel costs no API call at all.
-    """
-    if channel.overwrites_for(role) == desired:
-        return False
-    await channel.set_permissions(role, overwrite=desired, reason=reason)
-    return True

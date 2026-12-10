@@ -14,15 +14,10 @@ from loguru import logger
 
 from core.db.models import PartyDB
 from core.service_base import Service
+from core.site_url import SITE_URL
 from features.parties.pg_repository import PgPartyRepository
 from features.parties.views.panel import build_panel_layout
 
-SITE_URL = (
-    os.getenv("FRONTEND_URL", "https://ironfoundry.cc")
-    .split(",")[0]
-    .strip()
-    .rstrip("/")
-)
 _REFRESH_INTERVAL = 2.5  # seconds
 _ALLOWED_MENTIONS = discord.AllowedMentions(roles=True)
 
