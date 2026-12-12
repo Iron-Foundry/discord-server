@@ -78,6 +78,7 @@ def _fmt_gained(gained: int, metric: str) -> str:
         "runecrafting",
         "hunter",
         "construction",
+        "sailing",
     }
     if metric.lower() in _skill_metrics:
         if gained >= 1_000_000:

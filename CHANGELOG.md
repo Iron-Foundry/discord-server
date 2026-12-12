@@ -30,6 +30,10 @@ and is never made automatically.
 - The service loaders live in `core/command_loaders.py` and `core/feature_loaders.py`. `core/service_loader.py` keeps the load order.
 - The website address for links is `core/site_url.py`, shared by the parties panel, the competition schedule and the frenzy standings card.
 
+### Fixed
+
+- A finished Sailing competition showed each gain as a kill count. The competition schedule now counts Sailing as a skill and shows its gains as XP.
+
 ### Security
 
 - Ticket and tile race attachments reach Pillow only as JPEG, PNG, GIF, WebP or AVIF. A member can post any file, and most Pillow advisories sit in the decoders of other formats. A TIFF, BMP or other attachment keeps its Discord link and is not converted.
