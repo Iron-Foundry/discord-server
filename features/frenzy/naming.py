@@ -13,6 +13,8 @@ _NON_SLUG = re.compile(r"[^a-z0-9]+")
 _LIMIT = 100
 
 INFO_CHANNELS = ("rules", "standings", "announcements")
+TEAM_TEXT_CHANNELS = ("general", "planning", "drops")
+TEAM_TEXT_KEYS = tuple(f"{p}_channel_id" for p in TEAM_TEXT_CHANNELS)
 
 
 def _slug(name: str, fallback: str) -> str:

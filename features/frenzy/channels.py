@@ -6,6 +6,10 @@ overwrite of each target the bot manages: the default role, the bot, the team
 role and staff. A channel synced to another category in the Discord client keeps
 no grants of its own, so the re-applied overwrites give the team and the bot
 their access back. Overwrites for any other target stay as staff set them.
+
+A text channel with no stored id is first looked for by its name in its own
+category. A sync whose id report never reached api-backend then reuses the
+channel it made, and the next sync makes no second one.
 """
 
 from __future__ import annotations
@@ -66,7 +70,9 @@ async def ensure_text(
     name: str,
     overwrites: Overwrites,
 ) -> discord.TextChannel:
-    existing = _existing(guild, channel_id)
+    existing = _existing(guild, channel_id) or next(
+        (c for c in category.text_channels if c.name == name), None
+    )
     if isinstance(existing, discord.TextChannel):
         await _settle(existing, name, overwrites, category)
         return existing

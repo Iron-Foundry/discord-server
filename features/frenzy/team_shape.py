@@ -1,4 +1,4 @@
-"""One frenzy team in Discord: its role, its category, two text and three voice channels."""
+"""One frenzy team in Discord: its role, its category, three text and three voice channels."""
 
 from __future__ import annotations
 
@@ -36,8 +36,9 @@ async def apply_team(
         guild, int_or_none(team.get("category_id")), naming.team_name(name), shape
     )
     sink["category_id"] = category.id
-    for purpose in ("general", "planning"):
-        key = f"{purpose}_channel_id"
+    for purpose, key in zip(
+        naming.TEAM_TEXT_CHANNELS, naming.TEAM_TEXT_KEYS, strict=True
+    ):
         text = await channels.ensure_text(
             guild,
             category,
@@ -64,8 +65,7 @@ async def apply_team(
 async def teardown_team(guild: discord.Guild, team: dict[str, Any]) -> None:
     """Delete one team's channels, category and role. A missing object is skipped."""
     channel_ids = [
-        team.get("general_channel_id"),
-        team.get("planning_channel_id"),
+        *(team.get(key) for key in naming.TEAM_TEXT_KEYS),
         *(team.get("voice_channel_ids") or []),
         team.get("category_id"),
     ]

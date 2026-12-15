@@ -3,8 +3,9 @@
 A setup whose id report never reached api-backend leaves its objects in the
 guild with no ids on the website. A new setup fills each missing id with the
 object that run made, so it links the existing channels instead of making a
-second set. Only a setup claims: a sync never does. The proof that an object is
-the bot's own is `adopt_proof.py`.
+second set. Only a setup claims a category or a role: a sync never does. A sync
+reuses a text channel by name only inside a category it holds by id
+(`channels.py`). The proof that an object is the bot's own is `adopt_proof.py`.
 """
 
 from __future__ import annotations
@@ -59,8 +60,9 @@ def _adopt_team(
         return team
     category, role = match
     adopted = {**team, "category_id": str(category.id), "role_id": str(role.id)}
-    for purpose in ("general", "planning"):
-        key = f"{purpose}_channel_id"
+    for purpose, key in zip(
+        naming.TEAM_TEXT_CHANNELS, naming.TEAM_TEXT_KEYS, strict=True
+    ):
         text_name = naming.team_text_name(name, str(team.get("slug") or ""), purpose)
         channel = _named(category.text_channels, text_name, taken)
         if channel is not None and not team.get(key):
@@ -74,7 +76,7 @@ def _adopt_team(
                 break
             voices.append(str(voice.id))
         adopted["voice_channel_ids"] = voices
-    for key in ("category_id", "role_id", "general_channel_id", "planning_channel_id"):
+    for key in ("category_id", "role_id", *naming.TEAM_TEXT_KEYS):
         if adopted.get(key):
             taken.add(str(adopted[key]))
     taken.update(adopted.get("voice_channel_ids") or [])

@@ -23,7 +23,7 @@ from .team_shape import apply_team, int_or_none, teardown_team
 
 _INFO_KEYS = tuple(f"{p}_channel_id" for p in naming.INFO_CHANNELS)
 _EVENT_KEYS = ("category_id", *_INFO_KEYS, "rules_message_id")
-_TEAM_KEYS = ("role_id", "category_id", "general_channel_id", "planning_channel_id")
+_TEAM_KEYS = ("role_id", "category_id", *naming.TEAM_TEXT_KEYS)
 
 __all__ = ["apply", "empty_result", "seed_result", "teardown", "teardown_team"]
 

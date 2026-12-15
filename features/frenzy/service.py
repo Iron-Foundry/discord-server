@@ -21,11 +21,12 @@ from core.service_base import Service
 
 from . import provisioning, standings_post
 from .adopt import adopt_ids
+from .feed_post import post_feed
 from .known_ids import fill_known, without_team
 
 CHANNEL = "foundry:frenzy_discord"
 RESYNC_PATH = "/frenzy/discord/commands"
-_ACTIONS = ("setup", "sync", "teardown", "teardown_team", "standings")
+_ACTIONS = ("setup", "sync", "teardown", "teardown_team", "standings", "feed")
 
 
 class FrenzyService(Service):
@@ -95,6 +96,9 @@ class FrenzyService(Service):
             return
         if action == "standings":
             await self._redraw(event_id, command)
+            return
+        if action == "feed":
+            await post_feed(self._guild, command)
             return
         known = self._known.get(event_id, {})
         if action == "teardown_team":

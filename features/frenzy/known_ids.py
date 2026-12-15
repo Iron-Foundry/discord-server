@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from typing import Any
 
-_TEAM_KEYS = ("role_id", "category_id", "general_channel_id", "planning_channel_id")
+from . import naming
+
+_TEAM_KEYS = ("role_id", "category_id", *naming.TEAM_TEXT_KEYS)
 
 
 def _filled(value: Any, known: Any) -> Any:
