@@ -11,6 +11,10 @@ and is never made automatically.
 
 ## [Unreleased]
 
+### Removed
+
+- The competition schedule and the ballot booth: the scheduled competition polls, the vote buttons and the ballot token models. Another project now owns these systems.
+
 ### Added
 
 - The frenzy service applies the website's frenzy Discord commands from Valkey `foundry:frenzy_discord`. It builds a read-only info category with #frenzy-rules, #frenzy-standings and #frenzy-announcements. It builds one category per team with `<team>-general`, `<team>-planning` and three voice channels, each open to the team role and staff only. A sync renames the objects after a team rename, keeps the team role equal to the roster, and posts or edits the rules message. A teardown deletes the objects of the event, or of one deleted team.

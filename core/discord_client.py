@@ -17,7 +17,6 @@ if TYPE_CHECKING:
     from features.action_log.service import ActionLogService
     from features.admin.service import AdminService
     from features.broadcast.service import BroadcastService
-    from features.competition_schedule.service import CompScheduleService
     from features.info_panel.service import InfoPanelService
     from features.member.join_roles.service import JoinRoleService
     from features.member.roles.service import RoleService
@@ -51,7 +50,6 @@ class DiscordClient(discord.Client):
         self.user_key_service: UserKeyService | None = None
         self.party_service: PartyService | None = None
         self.info_panel_service: InfoPanelService | None = None
-        self.competition_schedule_service: CompScheduleService | None = None
         self.admin_service: AdminService | None = None
         self.tilerace_service: TileRaceService | None = None
 
@@ -97,7 +95,6 @@ class DiscordClient(discord.Client):
             self.user_key_service,
             self.party_service,
             self.info_panel_service,
-            self.competition_schedule_service,
             self.admin_service,
             self.tilerace_service,
         ) = services

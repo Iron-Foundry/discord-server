@@ -97,8 +97,8 @@ core/
 
 features/             - self-contained feature modules, each with its own service,
                         repository, and commands (account, action_log, admin,
-                        ballot_booth, broadcast, competition_schedule, info_panel,
-                        member, parties, tickets, user_keys)
+                        broadcast, frenzy, info_panel, member, parties, tickets,
+                        tilerace, user_keys)
 ```
 
 ---

@@ -30,7 +30,6 @@ _SERVICE_MODULES = [
     "features.user_keys.service",
     "features.parties.service",
     "features.info_panel.service",
-    "features.competition_schedule.service",
     "features.admin.service",
 ]
 

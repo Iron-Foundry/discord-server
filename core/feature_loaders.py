@@ -1,4 +1,4 @@
-"""Loaders for the panel, schedule and event services."""
+"""Loaders for the panel and event services."""
 
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 if TYPE_CHECKING:
     from core.discord_client import DiscordClient
     from features.admin.service import AdminService
-    from features.competition_schedule.service import CompScheduleService
     from features.frenzy.service import FrenzyService
     from features.info_panel.service import InfoPanelService
     from features.parties.service import PartyService
@@ -100,22 +99,6 @@ async def load_admin_service(
 
     tree.add_command(AdminGroup(service=service), guild=guild)
     logger.info("Admin service initialised and /admin commands registered")
-    return service
-
-
-async def load_competition_schedule_service(
-    guild: discord.Guild,
-    client: DiscordClient,
-    session_factory: async_sessionmaker[AsyncSession],
-) -> CompScheduleService:
-    """Initialise the competition schedule service."""
-    from features.competition_schedule.service import CompScheduleService
-
-    service = CompScheduleService(
-        guild=guild, client=client, session_factory=session_factory
-    )
-    await service.initialize()
-    logger.info("Competition schedule service initialised")
     return service
 
 

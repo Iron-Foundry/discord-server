@@ -29,7 +29,6 @@ from core.command_loaders import (
 )
 from core.feature_loaders import (
     load_admin_service,
-    load_competition_schedule_service,
     load_frenzy_service,
     load_info_panel_service,
     load_party_service,
@@ -42,7 +41,6 @@ if TYPE_CHECKING:
     from features.action_log.service import ActionLogService
     from features.admin.service import AdminService
     from features.broadcast.service import BroadcastService
-    from features.competition_schedule.service import CompScheduleService
     from features.info_panel.service import InfoPanelService
     from features.member.join_roles.service import JoinRoleService
     from features.member.roles.service import RoleService
@@ -94,7 +92,6 @@ async def load_all_services(
     UserKeyService,
     PartyService,
     InfoPanelService,
-    CompScheduleService,
     AdminService,
     TileRaceService,
 ]:
@@ -114,7 +111,6 @@ async def load_all_services(
         load_user_key_service(guild, tree, session_factory, client),
         load_party_service(guild, tree, session_factory, client),
         load_info_panel_service(guild, tree, session_factory, client),
-        load_competition_schedule_service(guild, client, session_factory),
         load_admin_service(guild, tree, session_factory),
         load_tilerace_service(guild, client),
     )
@@ -133,7 +129,6 @@ async def load_all_services(
         cast("UserKeyService", _results[5]),
         cast("PartyService", _results[6]),
         cast("InfoPanelService", _results[7]),
-        cast("CompScheduleService", _results[8]),
-        cast("AdminService", _results[9]),
-        cast("TileRaceService", _results[10]),
+        cast("AdminService", _results[8]),
+        cast("TileRaceService", _results[9]),
     )
