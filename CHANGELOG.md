@@ -17,6 +17,7 @@ and is never made automatically.
 
 ### Added
 
+- The calendar service keeps the website's calendar and the scheduled events of the server equal. It reports all scheduled events to api-backend after each change, and applies the changes staff make on the website. It makes one Discord event for each competition, PVM Frenzy and Tile Race that has not started, with its banner as the cover. It edits that event when the site event changes, puts back a change by hand, and cancels it when the site event is gone. It never changes an event that a member made. Two bots that run at once, as in a deploy, apply a staff change once and compare one at a time, and a leftover copy of a site event is closed. The bot needs the Create Events and Manage Events permissions.
 - The frenzy service applies the website's frenzy Discord commands from Valkey `foundry:frenzy_discord`. It builds a read-only info category with #frenzy-rules, #frenzy-standings and #frenzy-announcements. It builds one category per team with `<team>-general`, `<team>-planning` and three voice channels, each open to the team role and staff only. A sync renames the objects after a team rename, keeps the team role equal to the roster, and posts or edits the rules message. A teardown deletes the objects of the event, or of one deleted team.
 - Team roles can pin messages in their own frenzy channels.
 - Each frenzy team has a `<team>-drops` channel, open to the team role and staff, where the team can type. The bot posts the team's feed lines there (Sent, Approved and Rejected) from the `feed` command. The first sync after an update makes the channel for each team that lacks it.
@@ -38,6 +39,7 @@ and is never made automatically.
 
 ### Fixed
 
+- A ticket type with Max open set to 0 has no limit, as the Ticket Config page states. The bot allowed one open ticket.
 - A finished Sailing competition showed each gain as a kill count. The competition schedule now counts Sailing as a skill and shows its gains as XP.
 
 ### Security

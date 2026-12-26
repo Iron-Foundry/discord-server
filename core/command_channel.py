@@ -5,13 +5,29 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from collections.abc import Callable
-from typing import Any
+from collections.abc import AsyncGenerator, Callable
+from contextlib import asynccontextmanager
+from typing import TYPE_CHECKING, Any
 
 from loguru import logger
 
+if TYPE_CHECKING:
+    from valkey.asyncio import Valkey
+
 _VALKEY_URI = os.getenv("VALKEY_URI", "redis://localhost:6379")
 _RECONNECT_DELAY = 5
+
+
+@asynccontextmanager
+async def connected() -> AsyncGenerator[Valkey]:
+    """A client for a short read or write, closed afterwards."""
+    from valkey.asyncio import Valkey as ValkeyClient
+
+    client: Valkey = ValkeyClient.from_url(_VALKEY_URI)
+    try:
+        yield client
+    finally:
+        await client.aclose()
 
 
 async def listen(channel: str, on_command: Callable[[dict[str, Any]], None]) -> None:

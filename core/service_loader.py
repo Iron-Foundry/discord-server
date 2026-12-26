@@ -29,6 +29,7 @@ from core.command_loaders import (
 )
 from core.feature_loaders import (
     load_admin_service,
+    load_calendar_service,
     load_frenzy_service,
     load_info_panel_service,
     load_party_service,
@@ -99,8 +100,8 @@ async def load_all_services(
 
     Independent services are loaded in parallel.  :class:`DMTicketService`
     is loaded after :class:`TicketService` because it depends on it. The
-    frenzy service has no client attribute, so it registers with the service
-    handler here.
+    frenzy and calendar services have no client attribute, so they register with
+    the service handler here.
     """
     _results = await asyncio.gather(
         load_ticket_service(guild, tree, registry, session_factory, client),
@@ -115,6 +116,7 @@ async def load_all_services(
         load_tilerace_service(guild, client),
     )
     client.service_handler.register(await load_frenzy_service(guild, client))
+    client.service_handler.register(await load_calendar_service(guild, client))
     ticket = cast("TicketService", _results[0])
     dm_ticket = await load_dm_ticket_service(guild, ticket)
 

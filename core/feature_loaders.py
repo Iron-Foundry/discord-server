@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 if TYPE_CHECKING:
     from core.discord_client import DiscordClient
     from features.admin.service import AdminService
+    from features.calendar.service import CalendarService
     from features.frenzy.service import FrenzyService
     from features.info_panel.service import InfoPanelService
     from features.parties.service import PartyService
@@ -115,6 +116,18 @@ async def load_tilerace_service(
     service = TileRaceService(guild=guild, client=client)
     await service.initialize()
     logger.info("Tile race service initialised")
+    return service
+
+
+async def load_calendar_service(
+    guild: discord.Guild, client: DiscordClient
+) -> CalendarService:
+    """Initialise the calendar service, which keeps the scheduled events in sync."""
+    from features.calendar.service import CalendarService
+
+    service = CalendarService(guild=guild, client=client)
+    await service.initialize()
+    logger.info("Calendar service initialised")
     return service
 
 

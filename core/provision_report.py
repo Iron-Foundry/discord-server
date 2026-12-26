@@ -52,9 +52,31 @@ async def fetch_commands(path: str) -> list[dict[str, Any]]:
     A start-up resync that cannot reach api-backend skips: the next change on
     the website syncs again.
     """
+    commands = await _read_json(path)
+    return commands if isinstance(commands, list) else []
+
+
+async def fetch_object(path: str) -> dict[str, Any] | None:
+    """Read one JSON object from api-backend, or None when the read fails."""
+    body = await _read_json(path)
+    return body if isinstance(body, dict) else None
+
+
+async def fetch_file(path: str) -> bytes:
+    """Read an uploaded file from api-backend. A failure raises."""
     api = _api()
     if api is None:
-        return []
+        raise RuntimeError("API_BACKEND_URL or METRICS_API_KEY not set")
+    async with httpx.AsyncClient(timeout=_TIMEOUT) as http:
+        response = await http.get(f"{api[0]}{path}")
+    response.raise_for_status()
+    return response.content
+
+
+async def _read_json(path: str) -> Any:
+    api = _api()
+    if api is None:
+        return None
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT) as http:
             response = await http.get(
@@ -63,6 +85,5 @@ async def fetch_commands(path: str) -> list[dict[str, Any]]:
         response.raise_for_status()
     except Exception as exc:
         logger.warning("provisioning: could not read {} - {}", path, exc)
-        return []
-    commands = response.json()
-    return commands if isinstance(commands, list) else []
+        return None
+    return response.json()
