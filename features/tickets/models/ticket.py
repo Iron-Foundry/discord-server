@@ -110,10 +110,15 @@ class TicketTypeConfig(ABC):
 
     @property
     def max_open_per_user(self) -> int:
-        return (
-            getattr(self, "_max_open_per_user_override", None)
-            or self._base_max_open_per_user
-        )
+        override: int | None = getattr(self, "_max_open_per_user_override", None)
+        return self._base_max_open_per_user if override is None else override
+
+    def is_at_open_limit(self, open_count: int) -> bool:
+        """Tell if a member with `open_count` open tickets may open no more.
+
+        A limit of 0 means unlimited, as the Ticket Config page states.
+        """
+        return 0 < self.max_open_per_user <= open_count
 
     @property
     def welcome_text(self) -> str:

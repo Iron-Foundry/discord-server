@@ -40,7 +40,7 @@ class _TicketOpenButton(discord.ui.Button[Any]):
             if t.record.creator.id == interaction.user.id
             and t.record.ticket_type == self._type_id
         ]
-        if len(open_of_type) >= ticket_type.max_open_per_user:
+        if ticket_type.is_at_open_limit(len(open_of_type)):
             await interaction.response.send_message(
                 view=status_layout(
                     f"You already have an open **{ticket_type.display_name}** ticket.\n"

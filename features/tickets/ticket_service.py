@@ -326,7 +326,7 @@ class TicketService(Service):
             for t in self.active_tickets.values()
             if t.record.creator.id == creator.id and t.record.ticket_type == type_id
         ]
-        if len(existing) >= ticket_type.max_open_per_user:
+        if ticket_type.is_at_open_limit(len(existing)):
             logger.debug(
                 f"create_ticket: {creator} already has {len(existing)} open "
                 f"'{type_id}' ticket(s) - rejecting"
