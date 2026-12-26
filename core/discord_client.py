@@ -20,7 +20,6 @@ if TYPE_CHECKING:
     from features.info_panel.service import InfoPanelService
     from features.member.join_roles.service import JoinRoleService
     from features.member.roles.service import RoleService
-    from features.parties.service import PartyService
     from features.tickets.dm_service import DMTicketService
     from features.tickets.ticket_service import TicketService
     from features.tilerace.service import TileRaceService
@@ -48,7 +47,6 @@ class DiscordClient(discord.Client):
         self.join_role_service: JoinRoleService | None = None
         self.dm_ticket_service: DMTicketService | None = None
         self.user_key_service: UserKeyService | None = None
-        self.party_service: PartyService | None = None
         self.info_panel_service: InfoPanelService | None = None
         self.admin_service: AdminService | None = None
         self.tilerace_service: TileRaceService | None = None
@@ -93,7 +91,6 @@ class DiscordClient(discord.Client):
             self.join_role_service,
             self.dm_ticket_service,
             self.user_key_service,
-            self.party_service,
             self.info_panel_service,
             self.admin_service,
             self.tilerace_service,

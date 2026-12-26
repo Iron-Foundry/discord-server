@@ -15,7 +15,6 @@ if TYPE_CHECKING:
     from features.calendar.service import CalendarService
     from features.frenzy.service import FrenzyService
     from features.info_panel.service import InfoPanelService
-    from features.parties.service import PartyService
     from features.tilerace.service import TileRaceService
     from features.user_keys.service import UserKeyService
 
@@ -63,26 +62,6 @@ async def load_info_panel_service(
 
     tree.add_command(InfoPanelGroup(service=service), guild=guild)
     logger.info("Info panel service initialised and /infopanel commands registered")
-    return service
-
-
-async def load_party_service(
-    guild: discord.Guild,
-    tree: app_commands.CommandTree,
-    session_factory: async_sessionmaker[AsyncSession],
-    client: DiscordClient,
-) -> PartyService:
-    """Initialise the party panel service and register /party commands."""
-    from features.parties.commands import PartyGroup
-    from features.parties.pg_repository import PgPartyRepository
-    from features.parties.service import PartyService
-
-    repo = PgPartyRepository(session_factory=session_factory)
-    service = PartyService(guild=guild, repo=repo, client=client)
-    await service.initialize()
-
-    tree.add_command(PartyGroup(service=service), guild=guild)
-    logger.info("Party service initialised and /party commands registered")
     return service
 
 

@@ -13,6 +13,7 @@ and is never made automatically.
 
 ### Removed
 
+- Parties: the party panel, the `/party` commands, the party notification DMs and the party models. The panel message the bot posted stays in its channel until someone deletes it.
 - The competition schedule and the ballot booth: the scheduled competition polls, the vote buttons and the ballot token models. Another project now owns these systems.
 
 ### Added
@@ -35,7 +36,7 @@ and is never made automatically.
 ### Changed
 
 - The service loaders live in `core/command_loaders.py` and `core/feature_loaders.py`. `core/service_loader.py` keeps the load order.
-- The website address for links is `core/site_url.py`, shared by the parties panel, the competition schedule and the frenzy standings card.
+- The website address for links is `core/site_url.py`.
 
 ### Fixed
 

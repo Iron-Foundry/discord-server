@@ -32,7 +32,6 @@ from core.feature_loaders import (
     load_calendar_service,
     load_frenzy_service,
     load_info_panel_service,
-    load_party_service,
     load_tilerace_service,
     load_user_key_service,
 )
@@ -45,7 +44,6 @@ if TYPE_CHECKING:
     from features.info_panel.service import InfoPanelService
     from features.member.join_roles.service import JoinRoleService
     from features.member.roles.service import RoleService
-    from features.parties.service import PartyService
     from features.tickets.dm_service import DMTicketService
     from features.tickets.ticket_service import TicketService
     from features.tilerace.service import TileRaceService
@@ -91,7 +89,6 @@ async def load_all_services(
     JoinRoleService,
     DMTicketService,
     UserKeyService,
-    PartyService,
     InfoPanelService,
     AdminService,
     TileRaceService,
@@ -110,7 +107,6 @@ async def load_all_services(
         load_broadcast_service(guild, tree, registry, session_factory),
         load_join_role_service(guild, tree, registry, session_factory, client),
         load_user_key_service(guild, tree, session_factory, client),
-        load_party_service(guild, tree, session_factory, client),
         load_info_panel_service(guild, tree, session_factory, client),
         load_admin_service(guild, tree, session_factory),
         load_tilerace_service(guild, client),
@@ -129,8 +125,7 @@ async def load_all_services(
         cast("JoinRoleService", _results[4]),
         dm_ticket,
         cast("UserKeyService", _results[5]),
-        cast("PartyService", _results[6]),
-        cast("InfoPanelService", _results[7]),
-        cast("AdminService", _results[8]),
-        cast("TileRaceService", _results[9]),
+        cast("InfoPanelService", _results[6]),
+        cast("AdminService", _results[7]),
+        cast("TileRaceService", _results[8]),
     )

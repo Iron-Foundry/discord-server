@@ -28,7 +28,6 @@ _SERVICE_MODULES = [
     "features.action_log.service",
     "features.broadcast.service",
     "features.user_keys.service",
-    "features.parties.service",
     "features.info_panel.service",
     "features.admin.service",
 ]

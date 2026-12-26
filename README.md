@@ -70,7 +70,6 @@ All configuration is read from a `.env` file in the project root.
 | `/joinrole` | Configure roles auto-assigned to new members on join. |
 | `/actionlog` | Configure the action log forum and manage ignore lists. |
 | `/account` | Link an RSN and view linked account details. |
-| `/party` | Create and manage party panels. |
 | `/infopanel` | Create and manage info panels. |
 | `/admin` | Admin-only utilities. |
 | `/help` | Browse the registered command groups. |
@@ -97,7 +96,7 @@ core/
 
 features/             - self-contained feature modules, each with its own service,
                         repository, and commands (account, action_log, admin,
-                        broadcast, frenzy, info_panel, member, parties, tickets,
+                        broadcast, frenzy, info_panel, member, tickets,
                         tilerace, user_keys)
 ```
 
